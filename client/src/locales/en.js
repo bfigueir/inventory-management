@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,23 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet',
+      orderNumber: 'Order Number',
+      submittedDate: 'Submitted',
+      items: 'Items',
+      totalCost: 'Total Cost',
+      leadTime: 'Lead Time',
+      leadTimeDays: '{count} days',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status',
+      unitCost: 'Unit Cost',
+      loadFailed: 'Failed to load submitted orders',
+      statusLabels: {
+        Submitted: 'Submitted'
+      }
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -127,6 +145,44 @@ export default {
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and place a recommended restocking order',
+    budget: 'Budget',
+    budgetSlider: 'Restocking budget',
+    selectedTotal: 'Selected Total',
+    remainingBudget: 'Remaining Budget',
+    orderLeadTime: 'Order Lead Time',
+    days: '{count} days',
+    recommendedItems: 'Recommended Items',
+    table: {
+      select: 'Select',
+      selectAll: 'Select all items',
+      sku: 'SKU',
+      name: 'Name',
+      trend: 'Demand Trend',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (days)'
+    },
+    trend: {
+      increasing: 'Increasing',
+      stable: 'Stable',
+      decreasing: 'Decreasing'
+    },
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    empty: 'The current budget is too small to restock any item. Increase the budget to see recommendations.',
+    success: 'Order placed',
+    orderNumber: 'Order number',
+    expectedDelivery: 'Expected delivery',
+    viewOrders: 'View submitted orders',
+    submitFailed: 'Failed to place order',
+    loadFailed: 'Failed to load recommendations'
   },
 
   // Finance/Spending

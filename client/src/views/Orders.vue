@@ -74,6 +74,53 @@
           </table>
         </div>
       </div>
+
+      <!-- Restocking orders submitted from the Restocking page; global filters do not apply -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submittedOrders.title') }} ({{ restockingOrders.length }})</h3>
+        </div>
+        <div v-if="restockingError" class="empty-submitted" role="alert">{{ restockingError }}</div>
+        <div v-else-if="restockingOrders.length === 0" class="empty-submitted">{{ t('orders.submittedOrders.empty') }}</div>
+        <div v-else class="table-container">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th class="col-order-number">{{ t('orders.submittedOrders.orderNumber') }}</th>
+                <th class="col-date">{{ t('orders.submittedOrders.submittedDate') }}</th>
+                <th class="col-items">{{ t('orders.submittedOrders.items') }}</th>
+                <th class="col-value">{{ t('orders.submittedOrders.totalCost') }}</th>
+                <th class="col-date">{{ t('orders.submittedOrders.leadTime') }}</th>
+                <th class="col-date">{{ t('orders.submittedOrders.expectedDelivery') }}</th>
+                <th class="col-status">{{ t('orders.submittedOrders.status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="ro in restockingOrders" :key="ro.id">
+                <td class="col-order-number"><strong>{{ ro.order_number }}</strong></td>
+                <td class="col-date">{{ formatDate(ro.submitted_date) }}</td>
+                <td class="col-items">
+                  <details class="items-details">
+                    <summary class="items-summary">
+                      {{ t('orders.itemsCount', { count: ro.items.length }) }}
+                    </summary>
+                    <div class="items-dropdown">
+                      <div v-for="item in ro.items" :key="item.sku" class="item-entry">
+                        <span class="item-name">{{ translateProductName(item.name) }}</span>
+                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_cost.toFixed(2) }}</span>
+                      </div>
+                    </div>
+                  </details>
+                </td>
+                <td class="col-value"><strong>{{ currencySymbol }}{{ ro.total_cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</strong></td>
+                <td class="col-date">{{ t('orders.submittedOrders.leadTimeDays', { count: ro.lead_time_days }) }}</td>
+                <td class="col-date">{{ formatDate(ro.expected_delivery) }}</td>
+                <td class="col-status"><span class="badge info">{{ submittedStatusLabel(ro.status) }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -95,6 +142,8 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockingOrders = ref([])
+    const restockingError = ref(null)
 
     // Use shared filters
     const {
@@ -122,6 +171,25 @@ export default {
       } finally {
         loading.value = false
       }
+    }
+
+    // Submitted restocking orders ignore the global filters, so fetch once on
+    // mount, independently: a failure here must not break the main orders list.
+    const loadRestockingOrders = async () => {
+      try {
+        restockingError.value = null
+        restockingOrders.value = (await api.getRestockingOrders()) || []
+      } catch (err) {
+        restockingOrders.value = []
+        restockingError.value = t('orders.submittedOrders.loadFailed')
+      }
+    }
+
+    // Translate known statuses; fall back to the raw value for unknown ones
+    const submittedStatusLabel = (status) => {
+      const key = `orders.submittedOrders.statusLabels.${status}`
+      const label = t(key)
+      return label === key ? status : label
     }
 
     // Watch for filter changes and reload data
@@ -153,13 +221,19 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockingOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockingOrders,
+      restockingError,
+      submittedStatusLabel,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -274,6 +348,11 @@ export default {
 
 .item-meta {
   font-size: 0.813rem;
+  color: #64748b;
+}
+.empty-submitted {
+  padding: 2rem;
+  text-align: center;
   color: #64748b;
 }
 </style>
