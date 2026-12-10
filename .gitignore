@@ -53,3 +53,9 @@ logs/
 
 # Environment variables
 .env
+
+# Local Claude Code overrides
+CLAUDE.local.md
+
+# Archify output
+.archify/

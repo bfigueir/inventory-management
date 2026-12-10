@@ -37,3 +37,7 @@ purchase_orders = load_json_file('purchase_orders.json')
 
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
+
+# Restocking orders submitted from the Restocking tab.
+# Held in memory only: the list resets when the backend restarts.
+restocking_orders = []
